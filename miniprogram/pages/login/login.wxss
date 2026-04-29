@@ -1,0 +1,676 @@
+/* pages/login/login.wxss - 登录页面样式 */
+
+/**
+ * 页面容器
+ */
+.login-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 40rpx;
+}
+
+/**
+ * Logo区域
+ */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 60rpx;
+}
+
+.logo-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.2);
+  margin-bottom: 32rpx;
+}
+
+.app-name {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 16rpx;
+}
+
+.app-description {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/**
+ * 步骤指示器
+ */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 60rpx;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.step-circle {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  transition: all 0.3s;
+}
+
+.step-circle.active {
+  background-color: #FFFFFF;
+  color: #4A90E2;
+  box-shadow: 0 4rpx 16rpx rgba(255, 255, 255, 0.4);
+}
+
+.step-circle.completed {
+  background-color: #52C41A;
+  color: #FFFFFF;
+}
+
+.step-text {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 12rpx;
+}
+
+.step-text.active {
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.step-line {
+  width: 80rpx;
+  height: 4rpx;
+  background-color: rgba(255, 255, 255, 0.3);
+  margin: 0 16rpx;
+  margin-bottom: 40rpx;
+}
+
+.step-line.completed {
+  background-color: #52C41A;
+}
+
+/**
+ * 主内容区域
+ */
+.main-content {
+  width: 100%;
+  max-width: 640rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 48rpx 32rpx;
+  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.15);
+}
+
+/**
+ * 步骤内容
+ */
+.step-content {
+  display: none;
+}
+
+.step-content.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/**
+ * 步骤标题
+ */
+.step-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333333;
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.step-description {
+  font-size: 28rpx;
+  color: #666666;
+  text-align: center;
+  margin-bottom: 48rpx;
+  line-height: 1.6;
+}
+
+/**
+ * 用户信息卡片
+ */
+.user-info-card {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: #F5F5F5;
+  border-radius: 16rpx;
+  margin-bottom: 32rpx;
+}
+
+.user-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  background-color: #E5E5E5;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.user-id {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/**
+ * 协议同意区域
+ */
+.agreement-section {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 32rpx;
+  padding: 16rpx;
+  background-color: #F8F9FA;
+  border-radius: 12rpx;
+}
+
+.agreement-checkbox {
+  margin-right: 12rpx;
+  margin-top: 4rpx;
+}
+
+.agreement-text {
+  font-size: 24rpx;
+  color: #666666;
+  line-height: 1.5;
+}
+
+.agreement-link {
+  color: #4A90E2;
+  font-weight: 500;
+}
+
+/**
+ * 按钮样式
+ */
+.login-button {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  box-shadow: 0 8rpx 24rpx rgba(74, 144, 226, 0.3);
+  transition: all 0.3s;
+  border: none;
+}
+
+.login-button::after {
+  border: none;
+}
+
+.login-button:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(74, 144, 226, 0.2);
+}
+
+.login-button.disabled {
+  background-color: #E5E5E5;
+  color: #999999;
+  box-shadow: none;
+}
+
+.login-button.loading {
+  opacity: 0.6;
+}
+
+.login-button-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 12rpx;
+}
+
+/**
+ * 获取用户信息按钮
+ */
+.get-profile-button {
+  width: 100%;
+  height: 88rpx;
+  background-color: #07C160;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  box-shadow: 0 8rpx 24rpx rgba(7, 193, 96, 0.3);
+  transition: all 0.3s;
+  border: none;
+  margin-bottom: 24rpx;
+}
+
+.get-profile-button::after {
+  border: none;
+}
+
+.get-profile-button:active {
+  transform: scale(0.98);
+}
+
+/**
+ * 定位授权区域
+ */
+.location-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 24rpx;
+}
+
+.location-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 32rpx;
+}
+
+.location-status {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding: 12rpx 24rpx;
+  background-color: #F8F9FA;
+  border-radius: 12rpx;
+}
+
+.status-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.status-text {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.status-text.success {
+  color: #52C41A;
+}
+
+.status-text.error {
+  color: #F5222D;
+}
+
+/**
+ * 跳过按钮
+ */
+.skip-button {
+  width: 100%;
+  height: 80rpx;
+  background-color: transparent;
+  border: 1rpx solid #E5E5E5;
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #999999;
+  transition: all 0.3s;
+  margin-top: 24rpx;
+}
+
+.skip-button::after {
+  border: none;
+}
+
+.skip-button:active {
+  background-color: #F5F5F5;
+}
+
+/**
+ * 完成页面
+ */
+.complete-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 24rpx;
+}
+
+.complete-icon {
+  width: 160rpx;
+  height: 160rpx;
+  margin-bottom: 32rpx;
+}
+
+.complete-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #52C41A;
+  margin-bottom: 16rpx;
+}
+
+.complete-description {
+  font-size: 28rpx;
+  color: #666666;
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+
+/**
+ * 功能引导
+ */
+.feature-guide {
+  width: 100%;
+  margin-top: 48rpx;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: #F8F9FA;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.feature-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 24rpx;
+}
+
+.feature-content {
+  flex: 1;
+}
+
+.feature-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.feature-desc {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/**
+ * 加载状态
+ */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.loading-spinner {
+  width: 80rpx;
+  height: 80rpx;
+  border: 6rpx solid #E5E5E5;
+  border-top-color: #4A90E2;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 24rpx;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+/**
+ * 底部信息
+ */
+.footer-info {
+  margin-top: 48rpx;
+  text-align: center;
+}
+
+.footer-text {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 16rpx;
+}
+
+.footer-link {
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/**
+ * 提示信息
+ */
+.tip-message {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background-color: #FFF7E6;
+  border-radius: 12rpx;
+  margin-bottom: 32rpx;
+  border: 1rpx solid #FFD591;
+}
+
+.tip-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #FA8C16;
+  line-height: 1.5;
+}
+
+/**
+ * 成功提示
+ */
+.success-message {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background-color: #F6FFED;
+  border-radius: 12rpx;
+  margin-bottom: 32rpx;
+  border: 1rpx solid #B7EB8F;
+}
+
+.success-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.success-text {
+  font-size: 24rpx;
+  color: #52C41A;
+  line-height: 1.5;
+}
+
+/**
+ * 信用分显示
+ */
+.credit-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx;
+  background-color: #F8F9FA;
+  border-radius: 16rpx;
+  margin-top: 32rpx;
+}
+
+.credit-label {
+  font-size: 24rpx;
+  color: #666666;
+  margin-right: 12rpx;
+}
+
+.credit-value {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #4A90E2;
+}
+
+.credit-unit {
+  font-size: 24rpx;
+  color: #999999;
+  margin-left: 8rpx;
+}
+
+/**
+ * 响应式调整
+ */
+@media (max-width: 375px) {
+  .login-container {
+    padding: 60rpx 32rpx;
+  }
+
+  .app-name {
+    font-size: 40rpx;
+  }
+
+  .app-description {
+    font-size: 24rpx;
+  }
+
+  .main-content {
+    padding: 40rpx 24rpx;
+  }
+
+  .step-title {
+    font-size: 32rpx;
+  }
+
+  .login-button {
+    height: 80rpx;
+    font-size: 28rpx;
+  }
+}
+
+/**
+ * 动画效果
+ */
+.fade-in {
+  animation: fadeIn 0.5s ease;
+}
+
+.slide-up {
+  animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/**
+ * 辅助类
+ */
+.text-center {
+  text-align: center;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mt-2 {
+  margin-top: 16rpx;
+}
+
+.mt-4 {
+  margin-top: 32rpx;
+}
+
+.mb-2 {
+  margin-bottom: 16rpx;
+}
+
+.mb-4 {
+  margin-bottom: 32rpx;
+}
+
+.hidden {
+  display: none;
+}

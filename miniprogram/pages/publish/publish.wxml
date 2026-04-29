@@ -1,0 +1,425 @@
+<!-- pages/publish/publish.wxml - 发布页面 -->
+
+<!-- 发布容器 -->
+<view class="publish-container">
+  <!-- 用户状态栏 -->
+  <view class="status-bar bg-white border-b">
+    <view class="flex items-center justify-between px-4 py-3">
+      <view class="flex items-center">
+        <image class="avatar-sm" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <text class="text-sm text-secondary ml-2">{{userInfo.nickName}}</text>
+      </view>
+      <view class="flex items-center">
+        <text class="text-xs text-placeholder">信用分：</text>
+        <text class="text-sm font-semibold {{creditScore >= 80 ? 'text-success' : creditScore >= 60 ? 'text-primary' : creditScore >= 40 ? 'text-warning' : 'text-danger'}}">{{creditScore}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 定位信息 -->
+  <view class="location-info card mx-4 mt-4">
+    <view class="flex items-center justify-between">
+      <view class="flex items-center">
+        <image class="location-icon" src="/images/location.png" mode="aspectFit"></image>
+        <text class="text-sm text-secondary ml-2">{{locationName || '定位中...'}}</text>
+      </view>
+      <view class="flex items-center" bindtap="refreshLocation">
+        <image class="refresh-icon" src="/images/refresh.png" mode="aspectFit"></image>
+        <text class="text-xs text-primary ml-1">重新定位</text>
+      </view>
+    </view>
+
+    <!-- 定位错误提示 -->
+    <view class="location-error flex items-center mt-2" wx:if="{{locationError}}">
+      <image class="error-icon" src="/images/warning.png" mode="aspectFit"></image>
+      <text class="text-xs text-danger ml-1">{{locationError}}</text>
+      <button class="btn btn-sm btn-primary ml-2" bindtap="authorizeLocation">授权</button>
+    </view>
+
+    <!-- 冷启动提示 -->
+    <view class="managed-tip flex items-center mt-2" wx:if="{{isManagedArea}}">
+      <image class="tip-icon" src="/images/info.png" mode="aspectFit"></image>
+      <text class="text-xs text-warning ml-1">当前区域处于冷启动阶段，管理员将审核要素完整性</text>
+    </view>
+  </view>
+
+  <!-- 发布权限提示 -->
+  <view class="permission-warning card mx-4 mt-4" wx:if="{{!canPublish}}">
+    <view class="flex items-center">
+      <image class="warning-icon" src="/images/block.png" mode="aspectFit"></image>
+      <text class="text-sm text-danger ml-2">{{publishLimit}}</text>
+    </view>
+  </view>
+
+  <!-- 影响力等级选择 -->
+  <view class="level-section mx-4 mt-4">
+    <view class="section-title flex items-center justify-between mb-3">
+      <text class="text-base font-semibold text-primary">选择影响力等级</text>
+      <text class="text-xs link-text" bindtap="onViewRules">查看规则</text>
+    </view>
+
+    <view class="level-options flex justify-between">
+      <!-- 小事件 -->
+      <view
+        class="level-card {{selectedLevel === 'small' ? 'active' : ''}}"
+        data-level="small"
+        bindtap="onLevelSelect"
+      >
+        <view class="level-header flex items-center justify-center">
+          <image class="level-icon" src="/images/level-small.png" mode="aspectFit"></image>
+        </view>
+        <view class="level-name text-center mt-2">
+          <text class="text-base font-semibold">小事件</text>
+        </view>
+        <view class="level-info mt-2">
+          <view class="info-item flex items-center justify-between text-xs">
+            <text class="text-placeholder">投票时间</text>
+            <text class="text-secondary font-medium">15分钟</text>
+          </view>
+          <view class="info-item flex items-center justify-between text-xs mt-1">
+            <text class="text-placeholder">认同比例</text>
+            <text class="text-secondary font-medium">≥50%</text>
+          </view>
+          <view class="info-item flex items-center justify-between text-xs mt-1">
+            <text class="text-placeholder">信用抵押</text>
+            <text class="text-secondary font-medium">1倍</text>
+          </view>
+        </view>
+        <view class="level-tag mt-2">
+          <text class="text-xs text-placeholder">邻里小事</text>
+        </view>
+      </view>
+
+      <!-- 中事件 -->
+      <view
+        class="level-card {{selectedLevel === 'medium' ? 'active' : ''}}"
+        data-level="medium"
+        bindtap="onLevelSelect"
+      >
+        <view class="level-header flex items-center justify-center">
+          <image class="level-icon" src="/images/level-medium.png" mode="aspectFit"></image>
+        </view>
+        <view class="level-name text-center mt-2">
+          <text class="text-base font-semibold">中事件</text>
+        </view>
+        <view class="level-info mt-2">
+          <view class="info-item flex items-center justify-between text-xs">
+            <text class="text-placeholder">投票时间</text>
+            <text class="text-secondary font-medium">45分钟</text>
+          </view>
+          <view class="info-item flex items-center justify-between text-xs mt-1">
+            <text class="text-placeholder">认同比例</text>
+            <text class="text-secondary font-medium">≥60%</text>
+          </view>
+          <view class="info-item flex items-center justify-between text-xs mt-1">
+            <text class="text-placeholder">信用抵押</text>
+            <text class="text-secondary font-medium">3倍</text>
+          </view>
+        </view>
+        <view class="level-tag mt-2">
+          <text class="text-xs text-placeholder">社区重要</text>
+        </view>
+      </view>
+
+      <!-- 大事件 -->
+      <view
+        class="level-card {{selectedLevel === 'large' ? 'active' : ''}}"
+        data-level="large"
+        bindtap="onLevelSelect"
+      >
+        <view class="level-header flex items-center justify-center">
+          <image class="level-icon" src="/images/level-large.png" mode="aspectFit"></image>
+        </view>
+        <view class="level-name text-center mt-2">
+          <text class="text-base font-semibold">大事件</text>
+        </view>
+        <view class="level-info mt-2">
+          <view class="info-item flex items-center justify-between text-xs">
+            <text class="text-placeholder">投票时间</text>
+            <text class="text-secondary font-medium">2小时</text>
+          </view>
+          <view class="info-item flex items-center justify-between text-xs mt-1">
+            <text class="text-placeholder">认同比例</text>
+            <text class="text-secondary font-medium">≥75%</text>
+          </view>
+          <view class="info-item flex items-center justify-between text-xs mt-1">
+            <text class="text-placeholder">信用抵押</text>
+            <text class="text-secondary font-medium">5倍</text>
+          </view>
+        </view>
+        <view class="level-tag mt-2">
+          <text class="text-xs text-placeholder">重大事件</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 等级说明 -->
+    <view class="level-description card mt-3">
+      <view class="flex items-start">
+        <image class="info-icon" src="/images/info-gray.png" mode="aspectFit"></image>
+        <view class="ml-2">
+          <text class="text-sm text-secondary">{{levelConfig[selectedLevel].description}}</text>
+          <view class="examples flex flex-wrap mt-2">
+            <text class="text-xs text-placeholder">示例：</text>
+            <block wx:for="{{levelConfig[selectedLevel].examples}}" wx:key="index">
+              <text class="tag tag-gray ml-1">{{item}}</text>
+            </block>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 系统建议 -->
+  <view class="suggestion-section card mx-4 mt-4" wx:if="{{showSuggestion && systemSuggestion}}">
+    <view class="suggestion-header flex items-center justify-between mb-3">
+      <view class="flex items-center">
+        <image class="suggestion-icon" src="/images/suggestion.png" mode="aspectFit"></image>
+        <text class="text-base font-semibold text-primary ml-2">系统建议</text>
+      </view>
+      <view class="tag tag-primary">智能分析</view>
+    </view>
+
+    <view class="suggestion-content">
+      <view class="suggestion-item flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">预计投票时长</text>
+        <text class="text-sm font-semibold text-primary">{{systemSuggestion.voteTime}}分钟</text>
+      </view>
+
+      <view class="suggestion-item flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">需要认同比例</text>
+        <text class="text-sm font-semibold text-primary">{{systemSuggestion.approveRate}}%</text>
+      </view>
+
+      <view class="suggestion-item flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">信用分抵押</text>
+        <view class="flex items-center">
+          <text class="text-sm font-semibold text-warning">{{systemSuggestion.mortgageScore}}分</text>
+          <text class="text-xs text-placeholder ml-1">（{{systemSuggestion.mortgage}}倍）</text>
+        </view>
+      </view>
+
+      <view class="suggestion-item flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">投票推送范围</text>
+        <text class="text-sm font-semibold text-primary">{{systemSuggestion.radius}}米内用户</text>
+      </view>
+
+      <view class="suggestion-item flex items-center justify-between py-2">
+        <text class="text-sm text-secondary">预计参与人数</text>
+        <text class="text-sm font-semibold text-success">约{{systemSuggestion.estimatedVoters}}人</text>
+      </view>
+
+      <!-- 风险警告 -->
+      <view class="risk-warning mt-3" wx:if="{{systemSuggestion.riskWarning}}">
+        <view class="flex items-start">
+          <image class="warning-icon-sm" src="/images/warning.png" mode="aspectFit"></image>
+          <text class="text-xs text-danger ml-2">{{systemSuggestion.riskWarning}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form-section mx-4 mt-4">
+    <!-- 标题 -->
+    <view class="form-group">
+      <view class="form-label">
+        <text class="text-base font-semibold text-primary">标题</text>
+        <text class="text-xs text-placeholder ml-1">（必填，{{titleMaxLength}}字以内）</text>
+      </view>
+      <input
+        class="form-input {{titleError ? 'error' : ''}}"
+        placeholder="请输入标题，简洁明了"
+        value="{{title}}"
+        maxlength="{{titleMaxLength}}"
+        bindinput="onTitleInput"
+      />
+      <view class="form-error flex items-center mt-1" wx:if="{{titleError}}">
+        <image class="error-icon-sm" src="/images/error.png" mode="aspectFit"></image>
+        <text class="text-xs text-danger ml-1">{{titleError}}</text>
+      </view>
+      <view class="form-count flex justify-end mt-1">
+        <text class="text-xs text-placeholder">{{title.length}}/{{titleMaxLength}}</text>
+      </view>
+    </view>
+
+    <!-- 内容 -->
+    <view class="form-group mt-4">
+      <view class="form-label">
+        <text class="text-base font-semibold text-primary">内容描述</text>
+        <text class="text-xs text-placeholder ml-1">（必填，{{contentMaxLength}}字以内）</text>
+      </view>
+      <textarea
+        class="form-textarea {{contentError ? 'error' : ''}}"
+        placeholder="请详细描述事件内容，包括时间、地点、人物等关键信息"
+        value="{{content}}"
+        maxlength="{{contentMaxLength}}"
+        auto-height
+        show-confirm-bar="{{false}}"
+        bindinput="onContentInput"
+      />
+      <view class="form-error flex items-center mt-1" wx:if="{{contentError}}">
+        <image class="error-icon-sm" src="/images/error.png" mode="aspectFit"></image>
+        <text class="text-xs text-danger ml-1">{{contentError}}</text>
+      </view>
+      <view class="form-count flex justify-end mt-1">
+        <text class="text-xs text-placeholder">{{content.length}}/{{contentMaxLength}}</text>
+      </view>
+    </view>
+
+    <!-- 图片上传 -->
+    <view class="form-group mt-4">
+      <view class="form-label flex items-center justify-between">
+        <view class="flex items-center">
+          <text class="text-base font-semibold text-primary">图片证据</text>
+          <text class="text-xs text-placeholder ml-1">（建议上传，最多{{imageMaxCount}}张）</text>
+        </view>
+        <text class="text-xs link-text" bindtap="onChooseImage">添加图片</text>
+      </view>
+
+      <view class="image-upload-area mt-2">
+        <view class="image-list flex flex-wrap">
+          <block wx:for="{{images}}" wx:key="index">
+            <view class="image-item">
+              <image
+                class="upload-image"
+                src="{{item.tempFilePath || item.path}}"
+                mode="aspectFill"
+                bindtap="onPreviewImage"
+                data-index="{{index}}"
+              ></image>
+              <view class="image-delete" bindtap="onDeleteImage" data-index="{{index}}">
+                <image class="delete-icon" src="/images/close.png" mode="aspectFit"></image>
+              </view>
+            </view>
+          </block>
+
+          <!-- 添加按钮 -->
+          <view class="image-add" bindtap="onChooseImage" wx:if="{{images.length < imageMaxCount}}">
+            <image class="add-icon" src="/images/add.png" mode="aspectFit"></image>
+            <text class="text-xs text-placeholder mt-1">添加图片</text>
+          </view>
+        </view>
+
+        <view class="form-error flex items-center mt-2" wx:if="{{imageError}}">
+          <image class="error-icon-sm" src="/images/warning.png" mode="aspectFit"></image>
+          <text class="text-xs text-warning ml-1">{{imageError}}</text>
+        </view>
+
+        <view class="upload-tip mt-2">
+          <text class="text-xs text-placeholder">建议上传现场照片作为证据，图片大小不超过5MB</text>
+        </view>
+      </view>
+
+      <!-- 上传进度 -->
+      <view class="upload-progress mt-3" wx:if="{{isUploading}}">
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{uploadProgress}}%"></view>
+        </view>
+        <text class="text-xs text-secondary mt-1">上传进度：{{uploadProgress}}%</text>
+      </view>
+    </view>
+
+    <!-- 补充证据 -->
+    <view class="form-group mt-4">
+      <view class="form-label flex items-center justify-between">
+        <view class="flex items-center">
+          <text class="text-base font-semibold text-primary">补充证据</text>
+          <text class="text-xs text-placeholder ml-1">（可选）</text>
+        </view>
+        <text class="text-xs link-text" bindtap="onAddEvidence">添加链接</text>
+      </view>
+
+      <view class="evidence-list mt-2" wx:if="{{evidence.length > 0}}">
+        <block wx:for="{{evidence}}" wx:key="index">
+          <view class="evidence-item flex items-center justify-between py-2 border-b">
+            <view class="flex items-center flex-1">
+              <image class="link-icon" src="/images/link.png" mode="aspectFit"></image>
+              <text class="text-sm text-secondary ml-2 truncate">{{item}}</text>
+            </view>
+            <view class="delete-evidence" bindtap="onDeleteEvidence" data-index="{{index}}">
+              <image class="delete-icon-sm" src="/images/delete.png" mode="aspectFit"></image>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <view class="evidence-tip mt-2" wx:if="{{evidence.length === 0}}">
+        <text class="text-xs text-placeholder">可添加相关新闻报道链接等作为补充证据</text>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="form-group mt-4">
+      <view class="form-label">
+        <text class="text-base font-semibold text-primary">联系方式</text>
+        <text class="text-xs text-placeholder ml-1">（可选，用于他人联系核实）</text>
+      </view>
+      <input
+        class="form-input"
+        placeholder="请输入联系方式（微信/手机等）"
+        value="{{contactInfo}}"
+        bindinput="onContactInput"
+      />
+    </view>
+  </view>
+
+  <!-- 发布须知 -->
+  <view class="notice-section mx-4 mt-4 mb-4">
+    <view class="notice-card card">
+      <view class="notice-header flex items-center mb-2">
+        <image class="notice-icon" src="/images/notice.png" mode="aspectFit"></image>
+        <text class="text-base font-semibold text-primary ml-2">发布须知</text>
+      </view>
+
+      <view class="notice-list">
+        <view class="notice-item flex items-start mb-2">
+          <view class="notice-number">1</view>
+          <text class="text-sm text-secondary ml-2">确保信息真实可靠，发布虚假信息将扣除信用分</text>
+        </view>
+        <view class="notice-item flex items-start mb-2">
+          <view class="notice-number">2</view>
+          <text class="text-sm text-secondary ml-2">需要在投票时间内获得足够的认同比例才能通过</text>
+        </view>
+        <view class="notice-item flex items-start mb-2">
+          <view class="notice-number">3</view>
+          <text class="text-sm text-secondary ml-2">投票失败将扣除抵押的信用分（当前等级{{levelConfig[selectedLevel].mortgage}}倍）</text>
+        </view>
+        <view class="notice-item flex items-start">
+          <view class="notice-number">4</view>
+          <text class="text-sm text-secondary ml-2">已通过的内容可被质疑追惩，发布者需承担相应责任</text>
+        </view>
+      </view>
+
+      <view class="notice-footer flex justify-center mt-3 pt-3 border-t">
+        <text class="text-xs link-text" bindtap="onViewCreditRules">查看信用分规则</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section fixed bottom-0 left-0 right-0 bg-white border-t p-4">
+    <button
+      class="submit-button btn btn-primary btn-block btn-lg {{!canPublish || isPublishing ? 'disabled' : ''}}"
+      bindtap="onSubmitPublish"
+      disabled="{{!canPublish || isPublishing}}"
+    >
+      <image class="submit-icon" src="/images/publish-white.png" mode="aspectFit" wx:if="{{!isPublishing}}"></image>
+      <text class="text-lg font-semibold">{{isPublishing ? '发布中...' : '提交发布'}}</text>
+    </button>
+
+    <view class="submit-tip flex items-center justify-center mt-2">
+      <image class="tip-icon-sm" src="/images/shield.png" mode="aspectFit"></image>
+      <text class="text-xs text-placeholder ml-1">发布内容将进入共识投票验证流程</text>
+    </view>
+  </view>
+
+  <!-- 上传遮罩 -->
+  <view class="upload-mask" wx:if="{{isUploading}}">
+    <view class="upload-mask-content">
+      <view class="upload-spinner"></view>
+      <text class="upload-mask-text text-sm text-white mt-3">图片上传中...</text>
+      <text class="upload-mask-progress text-lg text-white mt-2">{{uploadProgress}}%</text>
+    </view>
+  </view>
+</view>

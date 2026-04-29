@@ -1,0 +1,253 @@
+<!-- pages/login/login.wxml - 登录页面 -->
+
+<!-- 登录容器 -->
+<view class="login-container">
+  <!-- Logo区域 -->
+  <view class="logo-section">
+    <image class="logo-image" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="app-name text-2xl font-bold text-primary">咫尺天涯</view>
+    <view class="app-desc text-sm text-secondary">基于地理共识的去中心化邻里信息平台</view>
+  </view>
+
+  <!-- 步骤指示器 -->
+  <view class="steps-section">
+    <view class="step-item {{currentStep >= 1 ? 'active' : ''}}">
+      <view class="step-number {{currentStep >= 1 ? 'active' : ''}}">1</view>
+      <text class="step-text {{currentStep >= 1 ? 'active' : ''}}">微信登录</text>
+    </view>
+    <view class="step-line {{currentStep >= 2 ? 'active' : ''}}"></view>
+    <view class="step-item {{currentStep >= 2 ? 'active' : ''}}">
+      <view class="step-number {{currentStep >= 2 ? 'active' : ''}}">2</view>
+      <text class="step-text {{currentStep >= 2 ? 'active' : ''}}">授权定位</text>
+    </view>
+    <view class="step-line {{currentStep >= 3 ? 'active' : ''}}"></view>
+    <view class="step-item {{currentStep >= 3 ? 'active' : ''}}">
+      <view class="step-number {{currentStep >= 3 ? 'active' : ''}}">3</view>
+      <text class="step-text {{currentStep >= 3 ? 'active' : ''}}">完善资料</text>
+    </view>
+  </view>
+
+  <!-- 步骤1: 微信登录 -->
+  <view class="content-section" wx:if="{{currentStep === 1}}">
+    <!-- 协议同意 -->
+    <view class="agreement-section">
+      <checkbox-group bindchange="onAgreeTerms">
+        <label class="agreement-label">
+          <checkbox value="agreed" checked="{{agreedToTerms}}" color="#4A90E2"/>
+          <text class="agreement-text text-sm text-secondary">
+            我已阅读并同意
+            <text class="link-text" bindtap="viewUserAgreement">《用户协议》</text>
+            和
+            <text class="link-text" bindtap="viewPrivacyPolicy">《隐私政策》</text>
+          </text>
+        </label>
+      </checkbox-group>
+    </view>
+
+    <!-- 登录按钮 -->
+    <button
+      class="login-button btn-primary {{!agreedToTerms || isLoggingIn ? 'disabled' : ''}}"
+      bindtap="wxLogin"
+      disabled="{{!agreedToTerms || isLoggingIn}}"
+    >
+      <image class="wechat-icon" src="/images/wechat.png" mode="aspectFit"></image>
+      <text>{{isLoggingIn ? '登录中...' : '微信一键登录'}}</text>
+    </button>
+
+    <!-- 提示信息 -->
+    <view class="login-tips text-xs text-placeholder text-center mt-4">
+      <view>登录后可发布和验证本地新闻</view>
+      <view class="mt-2">需要授权定位以参与附近投票</view>
+    </view>
+  </view>
+
+  <!-- 步骤2: 授权定位 -->
+  <view class="content-section" wx:if="{{currentStep === 2}}">
+    <view class="permission-card card">
+      <view class="permission-icon-wrapper">
+        <image class="permission-icon" src="/images/location-large.png" mode="aspectFit"></image>
+      </view>
+
+      <view class="permission-title text-lg font-semibold text-primary text-center">
+        授权位置信息
+      </view>
+
+      <view class="permission-desc text-sm text-secondary text-center mt-2">
+        咫尺天涯需要获取您的位置信息，以便：
+      </view>
+
+      <view class="permission-reasons">
+        <view class="reason-item flex items-center mt-3">
+          <image class="reason-icon" src="/images/check.png" mode="aspectFit"></image>
+          <text class="text-sm text-secondary ml-2">发布本地新闻事件</text>
+        </view>
+        <view class="reason-item flex items-center mt-3">
+          <image class="reason-icon" src="/images/check.png" mode="aspectFit"></image>
+          <text class="text-sm text-secondary ml-2">参与附近事件的投票验证</text>
+        </view>
+        <view class="reason-item flex items-center mt-3">
+          <image class="reason-icon" src="/images/check.png" mode="aspectFit"></image>
+          <text class="text-sm text-secondary ml-2">查看周边真实发生的事情</text>
+        </view>
+        <view class="reason-item flex items-center mt-3">
+          <image class="reason-icon" src="/images/check.png" mode="aspectFit"></image>
+          <text class="text-sm text-secondary ml-2">发起追惩和参与陪审团</text>
+        </view>
+      </view>
+
+      <!-- 授权状态 -->
+      <view class="authorization-status mt-6" wx:if="{{locationAuthorized}}">
+        <view class="status-success flex items-center justify-center">
+          <image class="status-icon" src="/images/success.png" mode="aspectFit"></image>
+          <text class="text-sm success ml-2">定位授权成功</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="permission-actions mt-6">
+        <button
+          class="btn btn-primary btn-block"
+          bindtap="requestLocationAuthorization"
+          wx:if="{{!locationAuthorized}}"
+        >
+          授权定位
+        </button>
+
+        <button
+          class="btn btn-outline btn-block mt-3"
+          bindtap="skipLocationAuthorization"
+        >
+          稍后授权
+        </button>
+      </view>
+
+      <!-- 提示 -->
+      <view class="permission-tip text-xs text-placeholder text-center mt-4">
+        不授权定位将无法使用核心功能
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤3: 完善资料 -->
+  <view class="content-section" wx:if="{{currentStep === 3}}">
+    <!-- 用户信息卡片 -->
+    <view class="profile-card card" wx:if="{{!hasUserInfo && canIUseGetUserProfile}}">
+      <view class="profile-header text-center">
+        <image class="profile-icon" src="/images/user-large.png" mode="aspectFit"></image>
+        <view class="profile-title text-lg font-semibold text-primary mt-4">
+          完善个人信息
+        </view>
+        <view class="profile-desc text-sm text-secondary mt-2">
+          设置头像和昵称，让邻居更容易认识你
+        </view>
+      </view>
+
+      <button class="btn btn-primary btn-block mt-6" bindtap="getUserProfile">
+        获取微信头像昵称
+      </button>
+
+      <button class="btn btn-outline btn-block mt-3" bindtap="skipUserProfile">
+        稍后设置
+      </button>
+    </view>
+
+    <!-- 已获取用户信息 -->
+    <view class="profile-complete card" wx:if="{{hasUserInfo}}">
+      <view class="complete-header text-center">
+        <image class="avatar-lg" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <view class="nickname text-lg font-semibold text-primary mt-4">
+          {{userInfo.nickName}}
+        </view>
+      </view>
+
+      <view class="complete-info mt-6">
+        <view class="info-row flex items-center justify-between py-3 border-b">
+          <text class="text-sm text-secondary">信用分</text>
+          <view class="flex items-center">
+            <text class="text-lg font-semibold text-success">100</text>
+            <view class="credit-level excellent ml-2">初始信用</view>
+          </view>
+        </view>
+
+        <view class="info-row flex items-center justify-between py-3 border-b">
+          <text class="text-sm text-secondary">定位状态</text>
+          <view class="flex items-center">
+            <image class="status-icon-sm {{locationAuthorized ? 'success' : 'warning'}}"
+                   src="{{locationAuthorized ? '/images/success.png' : '/images/warning.png'}}"
+                   mode="aspectFit"></image>
+            <text class="text-sm {{locationAuthorized ? 'text-success' : 'text-warning'}} ml-2">
+              {{locationAuthorized ? '已授权' : '未授权'}}
+            </text>
+          </view>
+        </view>
+
+        <view class="info-row flex items-center justify-between py-3">
+          <text class="text-sm text-secondary">账户状态</text>
+          <view class="flex items-center">
+            <image class="status-icon-sm success" src="/images/success.png" mode="aspectFit"></image>
+            <text class="text-sm text-success ml-2">正常</text>
+          </view>
+        </view>
+      </view>
+
+      <button class="btn btn-primary btn-block mt-6" bindtap="completeLogin">
+        开始使用
+      </button>
+    </view>
+
+    <!-- 用户信息获取失败或跳过 -->
+    <view class="profile-skip card" wx:if="{{!hasUserInfo && !canIUseGetUserProfile}}">
+      <view class="skip-header text-center">
+        <image class="profile-icon" src="/images/user-large.png" mode="aspectFit"></image>
+        <view class="skip-title text-lg font-semibold text-primary mt-4">
+          登录成功
+        </view>
+        <view class="skip-desc text-sm text-secondary mt-2">
+          您可以在个人中心设置头像和昵称
+        </view>
+      </view>
+
+      <view class="skip-info mt-6">
+        <view class="info-row flex items-center justify-between py-3 border-b">
+          <text class="text-sm text-secondary">信用分</text>
+          <view class="flex items-center">
+            <text class="text-lg font-semibold text-success">100</text>
+            <view class="credit-level excellent ml-2">初始信用</view>
+          </view>
+        </view>
+
+        <view class="info-row flex items-center justify-between py-3">
+          <text class="text-sm text-secondary">定位状态</text>
+          <view class="flex items-center">
+            <image class="status-icon-sm {{locationAuthorized ? 'success' : 'warning'}}"
+                   src="{{locationAuthorized ? '/images/success.png' : '/images/warning.png'}}"
+                   mode="aspectFit"></image>
+            <text class="text-sm {{locationAuthorized ? 'text-success' : 'text-warning'}} ml-2">
+              {{locationAuthorized ? '已授权' : '未授权'}}
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <button class="btn btn-primary btn-block mt-6" bindtap="completeLogin">
+        开始使用
+      </button>
+    </view>
+  </view>
+
+  <!-- 底部信息 -->
+  <view class="footer-section">
+    <view class="footer-text text-xs text-placeholder text-center">
+      <view>咫尺天涯 © 2024</view>
+      <view class="mt-2">基于地理共识 · 邻里真实信息</view>
+    </view>
+  </view>
+</view>
+
+<!-- 加载遮罩 -->
+<view class="loading-mask" wx:if="{{isLoggingIn}}">
+  <view class="loading-content">
+    <view class="loading-spinner large"></view>
+    <text class="loading-text text-sm text-white mt-3">登录中...</text>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "咫尺天涯",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "backgroundColorTop": "#FFFFFF",
+  "backgroundColorBottom": "#F5F5F5",
+  "onReachBottomDistance": 50,
+  "usingComponents": {}
+}

@@ -1,0 +1,466 @@
+<!-- pages/detail/detail.wxml - 详情页面 -->
+
+<!-- 加载状态 -->
+<view class="loading-container" wx:if="{{loading}}">
+  <view class="loading">
+    <view class="loading-spinner"></view>
+    <text class="text-sm text-secondary mt-2">加载中...</text>
+  </view>
+</view>
+
+<!-- 错误状态 -->
+<view class="error-container" wx:if="{{error}}">
+  <view class="error-content text-center">
+    <image class="error-icon" src="/images/error-large.png" mode="aspectFit"></image>
+    <text class="text-lg text-secondary mt-4">{{error}}</text>
+    <button class="btn btn-primary mt-4" bindtap="onRefresh">重新加载</button>
+  </view>
+</view>
+
+<!-- 详情内容 -->
+<view class="detail-container" wx:if="{{!loading && !error && newsDetail}}">
+  <!-- 顶部状态栏 -->
+  <view class="status-bar bg-white border-b sticky top-0 z-100">
+    <view class="flex items-center justify-between px-4 py-3">
+      <view class="flex items-center">
+        <view class="level-badge level-{{newsDetail.level}}">
+          {{newsDetail.level === 'small' ? '小' : newsDetail.level === 'medium' ? '中' : '大'}}
+        </view>
+        <view class="tag {{newsDetail.status === 'voting' ? 'tag-warning' : newsDetail.status === 'passed' ? 'tag-success' : newsDetail.status === 'rejected' ? 'tag-danger' : 'tag-gray'}} ml-2">
+          {{newsDetail.status === 'voting' ? '投票中' : newsDetail.status === 'passed' ? '已通过' : newsDetail.status === 'rejected' ? '已驳回' : newsDetail.status === 'invalidated' ? '已作废' : '待审核'}}
+        </view>
+        <view class="tag tag-gray ml-2" wx:if="{{newsDetail.isManaged}}">系统托管</view>
+      </view>
+      <view class="flex items-center">
+        <text class="text-xs text-placeholder">{{newsDetail.formattedTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新闻主体内容 -->
+  <view class="news-content-section">
+    <!-- 标题 -->
+    <view class="title-section bg-white px-4 py-4">
+      <text class="text-xl font-bold text-primary">{{newsDetail.title}}</text>
+    </view>
+
+    <!-- 发布者信息 -->
+    <view class="publisher-section bg-white px-4 py-3 border-t flex items-center justify-between" bindtap="onViewPublisher">
+      <view class="flex items-center">
+        <image class="avatar-md" src="{{newsDetail.publisher.avatar}}" mode="aspectFill"></image>
+        <view class="ml-3">
+          <text class="text-base text-primary">{{newsDetail.publisher.nickname}}</text>
+          <view class="flex items-center mt-1">
+            <text class="text-xs text-placeholder">信用分：</text>
+            <text class="text-xs font-semibold {{newsDetail.publisher.creditScore >= 80 ? 'text-success' : 'text-warning'}}">{{newsDetail.publisher.creditScore}}</text>
+            <view class="credit-level {{newsDetail.publisher.creditLevel}} ml-2" wx:if="{{newsDetail.publisher.creditScore >= 120}}">信用优</view>
+          </view>
+        </view>
+      </view>
+      <view class="flex items-center">
+        <text class="text-xs text-primary">查看</text>
+        <image class="arrow-icon" src="/images/arrow-right.png" mode="aspectFit"></image>
+      </view>
+    </view>
+
+    <!-- 位置和时间信息 -->
+    <view class="meta-section bg-white px-4 py-3 border-t">
+      <view class="meta-row flex items-center mb-2">
+        <image class="meta-icon" src="/images/location.png" mode="aspectFit"></image>
+        <text class="text-sm text-secondary ml-2">{{newsDetail.location.name}}</text>
+        <text class="text-xs text-placeholder ml-2" wx:if="{{distanceStr}}">（距您{{distanceStr}}）</text>
+      </view>
+      <view class="meta-row flex items-center">
+        <image class="meta-icon" src="/images/time.png" mode="aspectFit"></image>
+        <text class="text-sm text-secondary ml-2">发布于 {{newsDetail.formattedTime}}</text>
+        <text class="text-xs text-placeholder ml-2" wx:if="{{newsDetail.formattedUpdateTime && newsDetail.formattedUpdateTime !== newsDetail.formattedTime}}">
+          · 更新于 {{newsDetail.formattedUpdateTime}}
+        </text>
+      </view>
+    </view>
+
+    <!-- 内容描述 -->
+    <view class="content-section bg-white px-4 py-4 border-t">
+      <text class="text-base text-primary leading-relaxed">{{newsDetail.content}}</text>
+    </view>
+
+    <!-- 图片展示 -->
+    <view class="images-section bg-white px-4 py-4 border-t" wx:if="{{newsDetail.images && newsDetail.images.length > 0}}">
+      <view class="image-grid flex flex-wrap">
+        <block wx:for="{{newsDetail.images}}" wx:key="index">
+          <view class="image-item {{newsDetail.images.length === 1 ? 'full' : ''}}">
+            <image
+              class="news-image"
+              src="{{item}}"
+              mode="{{newsDetail.images.length === 1 ? 'widthFix' : 'aspectFill'}}"
+              bindtap="onPreviewImage"
+              data-index="{{index}}"
+            ></image>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 证据链接 -->
+    <view class="evidence-section bg-white px-4 py-3 border-t" wx:if="{{newsDetail.evidence && newsDetail.evidence.length > 0}}">
+      <view class="flex items-center mb-2">
+        <image class="section-icon" src="/images/evidence.png" mode="aspectFit"></image>
+        <text class="text-base font-semibold text-primary ml-2">补充证据</text>
+      </view>
+      <view class="evidence-list">
+        <block wx:for="{{newsDetail.evidence}}" wx:key="index">
+          <view class="evidence-item flex items-center py-2 border-b" wx:if="{{index < 3}}">
+            <image class="link-icon" src="/images/link.png" mode="aspectFit"></image>
+            <text class="text-sm text-secondary ml-2 flex-1 truncate">{{item}}</text>
+          </view>
+        </block>
+        <view class="more-evidence text-center py-2" wx:if="{{newsDetail.evidence.length > 3}}">
+          <text class="text-xs text-placeholder">还有{{newsDetail.evidence.length - 3}}条证据</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="contact-section bg-white px-4 py-3 border-t" wx:if="{{newsDetail.contactInfo}}">
+      <view class="flex items-center">
+        <image class="section-icon" src="/images/contact.png" mode="aspectFit"></image>
+        <text class="text-sm text-secondary ml-2">联系方式：{{newsDetail.contactInfo}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 投票状态区域 -->
+  <view class="vote-section card mx-4 mt-4" wx:if="{{newsDetail.status === 'voting'}}">
+    <view class="vote-header flex items-center justify-between mb-3">
+      <view class="flex items-center">
+        <image class="vote-icon" src="/images/vote.png" mode="aspectFit"></image>
+        <text class="text-lg font-semibold text-primary ml-2">共识投票</text>
+      </view>
+      <view class="time-tag urgent">{{voteStats.remainingTimeText}}</view>
+    </view>
+
+    <!-- 投票进度 -->
+    <view class="vote-progress-section mb-4">
+      <view class="progress-header flex items-center justify-between mb-2">
+        <text class="text-sm text-secondary">认同率</text>
+        <view class="flex items-center">
+          <text class="text-lg font-bold {{voteStats.approveRate >= voteStats.requiredRate ? 'text-success' : 'text-warning'}}">
+            {{voteStats.approveRate}}%
+          </text>
+          <text class="text-xs text-placeholder ml-1">/ 需要{{voteStats.requiredRate}}%</text>
+        </view>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill {{voteStats.approveRate >= voteStats.requiredRate ? 'success' : 'warning'}}" style="width: {{voteStats.approveRate}}%"></view>
+        <view class="progress-required" style="left: {{voteStats.requiredRate}}%"></view>
+      </view>
+      <view class="progress-labels flex justify-between mt-2">
+        <text class="text-xs text-placeholder">0%</text>
+        <text class="text-xs text-primary">{{voteStats.requiredRate}}%（达标线）</text>
+        <text class="text-xs text-placeholder">100%</text>
+      </view>
+    </view>
+
+    <!-- 投票统计 -->
+    <view class="vote-stats flex justify-between mb-4">
+      <view class="stat-item text-center">
+        <text class="text-2xl font-bold text-primary">{{voteStats.totalVotes}}</text>
+        <text class="text-xs text-placeholder mt-1">总投票</text>
+      </view>
+      <view class="stat-item text-center">
+        <text class="text-2xl font-bold text-success">{{voteStats.approveVotes}}</text>
+        <text class="text-xs text-placeholder mt-1">认同</text>
+      </view>
+      <view class="stat-item text-center">
+        <text class="text-2xl font-bold text-warning">{{voteStats.doubtVotes}}</text>
+        <text class="text-xs text-placeholder mt-1">存疑</text>
+      </view>
+    </view>
+
+    <!-- 投票说明 -->
+    <view class="vote-info mb-4">
+      <view class="info-card bg-gray rounded-lg p-3">
+        <view class="flex items-start">
+          <image class="info-icon-sm" src="/images/info-gray.png" mode="aspectFit"></image>
+          <view class="ml-2 flex-1">
+            <text class="text-xs text-secondary">投票规则：</text>
+            <text class="text-xs text-secondary ml-1">需在{{levelConfig[newsDetail.level].voteTime}}分钟内获得≥{{levelConfig[newsDetail.level].approveRate}}%认同率才能通过，否则将驳回并扣除发布者信用分。</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 投票按钮 -->
+    <view class="vote-actions" wx:if="{{!voteStatus.hasVoted && voteStatus.canVote}}">
+      <view class="action-tip mb-3">
+        <text class="text-sm text-secondary text-center">您在投票范围内，请投票验证真实性</text>
+      </view>
+      <view class="flex justify-between gap-2">
+        <button class="vote-button approve flex-1" bindtap="onVoteApprove">
+          <image class="vote-btn-icon" src="/images/approve.png" mode="aspectFit"></image>
+          <text class="text-base font-semibold">认同</text>
+        </button>
+        <button class="vote-button doubt flex-1" bindtap="onVoteDoubt">
+          <image class="vote-btn-icon" src="/images/doubt.png" mode="aspectFit"></image>
+          <text class="text-base font-semibold">存疑</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 已投票状态 -->
+    <view class="voted-status" wx:if="{{voteStatus.hasVoted}}">
+      <view class="voted-card rounded-lg p-3 {{voteStatus.myVote === 'approve' ? 'bg-success-light' : 'bg-warning-light'}}">
+        <view class="flex items-center justify-center">
+          <image class="voted-icon" src="{{voteStatus.myVote === 'approve' ? '/images/approve.png' : '/images/doubt.png'}}" mode="aspectFit"></image>
+          <text class="text-base font-semibold {{voteStatus.myVote === 'approve' ? 'text-success' : 'text-warning'}} ml-2">
+            您已投票：{{voteStatus.myVote === 'approve' ? '认同' : '存疑'}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无法投票提示 -->
+    <view class="cannot-vote-status" wx:if="{{!voteStatus.hasVoted && !voteStatus.canVote}}">
+      <view class="reason-card bg-gray rounded-lg p-3">
+        <view class="flex items-center">
+          <image class="reason-icon" src="/images/block.png" mode="aspectFit"></image>
+          <text class="text-sm text-secondary ml-2">{{voteStatus.voteReason}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已通过状态 -->
+  <view class="passed-section card mx-4 mt-4" wx:if="{{newsDetail.status === 'passed'}}">
+    <view class="passed-header flex items-center justify-between mb-3">
+      <view class="flex items-center">
+        <image class="passed-icon" src="/images/success-large.png" mode="aspectFit"></image>
+        <text class="text-lg font-semibold text-success ml-2">已通过验证</text>
+      </view>
+      <view class="tag tag-success">{{voteStats.approveRate}}%认同</view>
+    </view>
+
+    <view class="passed-info">
+      <view class="info-row flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">验证时间</text>
+        <text class="text-sm text-primary">{{newsDetail.passedTime || newsDetail.formattedUpdateTime}}</text>
+      </view>
+      <view class="info-row flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">投票人数</text>
+        <text class="text-sm text-primary">{{newsDetail.totalVotes}}人</text>
+      </view>
+      <view class="info-row flex items-center justify-between py-2">
+        <text class="text-sm text-secondary">见证加分</text>
+        <text class="text-sm text-success">{{newsDetail witnessCount || 0}}人见证</text>
+      </view>
+    </view>
+
+    <!-- 追惩入口 -->
+    <view class="court-action mt-4" wx:if="{{courtStatus.canInitiate && !isPublisher}}">
+      <view class="court-tip mb-2">
+        <text class="text-xs text-placeholder">认为此内容不真实？可发起追惩质疑</text>
+      </view>
+      <button class="btn btn-outline btn-block" bindtap="onInitiateCourt">
+        <image class="btn-icon" src="/images/court.png" mode="aspectFit"></image>
+        <text class="ml-2">发起追惩</text>
+      </button>
+    </view>
+
+    <!-- 追惩记录 -->
+    <view class="court-records mt-4" wx:if="{{courtStatus.courtCount > 0}}">
+      <view class="records-header flex items-center mb-2">
+        <image class="section-icon" src="/images/court-gray.png" mode="aspectFit"></image>
+        <text class="text-sm text-secondary ml-2">追惩记录（{{courtStatus.courtCount}}次）</text>
+      </view>
+      <view class="records-list">
+        <block wx:for="{{newsDetail.courtRecords}}" wx:key="id" wx:if="{{index < 2}}">
+          <view class="record-item flex items-center justify-between py-2 border-b" bindtap="onViewCourt" data-id="{{item.id}}">
+            <view class="flex items-center">
+              <view class="tag {{item.status === 'pending' ? 'tag-warning' : item.status === 'success' ? 'tag-danger' : 'tag-success'}}">
+                {{item.status === 'pending' ? '待裁决' : item.status === 'success' ? '追惩成功' : '追惩失败'}}
+              </view>
+              <text class="text-sm text-secondary ml-2">{{item.initiatorName}}</text>
+            </view>
+            <text class="text-xs text-placeholder">{{item.formattedTime}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已驳回状态 -->
+  <view class="rejected-section card mx-4 mt-4" wx:if="{{newsDetail.status === 'rejected'}}">
+    <view class="rejected-header flex items-center mb-3">
+      <image class="rejected-icon" src="/images/fail-large.png" mode="aspectFit"></image>
+      <text class="text-lg font-semibold text-danger ml-2">投票未通过</text>
+    </view>
+
+    <view class="rejected-info">
+      <view class="info-row flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">驳回时间</text>
+        <text class="text-sm text-primary">{{newsDetail.rejectedTime || newsDetail.formattedUpdateTime}}</text>
+      </view>
+      <view class="info-row flex items-center justify-between py-2 border-b">
+        <text class="text-sm text-secondary">认同率</text>
+        <text class="text-sm text-warning">{{voteStats.approveRate}}%（需要{{voteStats.requiredRate}}%）</text>
+      </view>
+      <view class="info-row flex items-center justify-between py-2">
+        <text class="text-sm text-secondary">信用扣除</text>
+        <text class="text-sm text-danger">-{{newsDetail.creditDeducted || 0}}分</text>
+      </view>
+    </view>
+
+    <view class="rejected-tip mt-3">
+      <view class="tip-card bg-danger-light rounded-lg p-3">
+        <text class="text-sm text-secondary">内容因投票未达标而被驳回，发布者已被扣除相应信用分。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已作废状态 -->
+  <view class="invalidated-section card mx-4 mt-4" wx:if="{{newsDetail.status === 'invalidated'}}">
+    <view class="invalidated-header flex items-center mb-3">
+      <image class="invalidated-icon" src="/images/block-large.png" mode="aspectFit"></image>
+      <text class="text-lg font-semibold text-danger ml-2">内容已作废</text>
+    </view>
+
+    <view class="invalidated-reason">
+      <view class="reason-card bg-danger-light rounded-lg p-3">
+        <text class="text-sm text-secondary">作废理由：{{newsDetail.invalidateReason || '管理员作废'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评论区 -->
+  <view class="comment-section mx-4 mt-4 mb-4">
+    <view class="comment-header flex items-center justify-between mb-3">
+      <view class="flex items-center">
+        <image class="section-icon" src="/images/comment.png" mode="aspectFit"></image>
+        <text class="text-lg font-semibold text-primary ml-2">评论（{{comments.length}}）</text>
+      </view>
+    </view>
+
+    <!-- 评论输入 -->
+    <view class="comment-input card mb-3" wx:if="{{isLoggedIn}}">
+      <view class="reply-indicator flex items-center justify-between mb-2" wx:if="{{replyTo}}">
+        <view class="flex items-center">
+          <image class="reply-icon" src="/images/reply.png" mode="aspectFit"></image>
+          <text class="text-sm text-primary ml-1">回复 {{replyToName}}</text>
+        </view>
+        <view class="cancel-reply" bindtap="onCancelReply">
+          <image class="close-icon" src="/images/close.png" mode="aspectFit"></image>
+        </view>
+      </view>
+      <textarea
+        class="comment-textarea"
+        placeholder="{{replyTo ? '回复 ' + replyToName + '...' : '发表评论...'}}"
+        value="{{commentContent}}"
+        maxlength="200"
+        auto-height
+        bindinput="onCommentInput"
+      ></textarea>
+      <view class="comment-footer flex items-center justify-between mt-2">
+        <text class="text-xs text-placeholder">{{commentContent.length}}/200</text>
+        <button class="btn btn-primary btn-sm" bindtap="onSubmitComment" disabled="{{!commentContent || commentContent.length < 5}}">
+          发送
+        </button>
+      </view>
+    </view>
+
+    <!-- 登录提示 -->
+    <view class="login-tip card mb-3" wx:if="{{!isLoggedIn}}">
+      <view class="flex items-center justify-center py-3">
+        <text class="text-sm text-secondary">登录后可发表评论</text>
+        <button class="btn btn-outline btn-sm ml-2" bindtap="goToLogin">去登录</button>
+      </view>
+    </view>
+
+    <!-- 评论列表 -->
+    <view class="comment-list">
+      <block wx:for="{{comments}}" wx:key="id">
+        <view class="comment-item card mb-2">
+          <view class="comment-author flex items-center mb-2">
+            <image class="avatar-sm" src="{{item.author.avatar}}" mode="aspectFill"></image>
+            <text class="text-sm text-primary ml-2">{{item.author.nickname}}</text>
+            <text class="text-xs text-placeholder ml-2">{{item.formattedTime}}</text>
+          </view>
+          <view class="comment-content">
+            <text class="text-sm text-secondary">{{item.content}}</text>
+            <text class="reply-text text-sm text-primary ml-1" wx:if="{{item.replyToName}}">@{{item.replyToName}}</text>
+          </view>
+          <view class="comment-actions flex items-center justify-between mt-2">
+            <view class="flex items-center">
+              <view class="action-item flex items-center" bindtap="onReplyComment" data-id="{{item.id}}" data-name="{{item.author.nickname}}">
+                <image class="action-icon-sm" src="/images/reply-gray.png" mode="aspectFit"></image>
+                <text class="text-xs text-placeholder ml-1">回复</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 加载更多评论 -->
+      <view class="load-more flex items-center justify-center py-3" wx:if="{{hasMoreComments}}" bindtap="onLoadMoreComments">
+        <text class="text-sm text-primary">加载更多评论</text>
+      </view>
+
+      <!-- 没有更多 -->
+      <view class="no-more text-center py-3" wx:if="{{!hasMoreComments && comments.length > 0}}">
+        <text class="text-xs text-placeholder">没有更多评论了</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-comments text-center py-6" wx:if="{{comments.length === 0}}">
+        <image class="empty-icon-sm" src="/images/comment-empty.png" mode="aspectFit"></image>
+        <text class="text-sm text-placeholder mt-2">暂无评论</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 管理员操作 -->
+  <view class="admin-actions card mx-4 mb-4" wx:if="{{isAdmin && newsDetail.status !== 'invalidated'}}">
+    <view class="admin-header flex items-center mb-3">
+      <image class="admin-icon" src="/images/admin-gray.png" mode="aspectFit"></image>
+      <text class="text-base font-semibold text-primary ml-2">管理员操作</text>
+    </view>
+    <button class="btn btn-danger btn-block" bindtap="onInvalidateNews">
+      <image class="btn-icon" src="/images/block-white.png" mode="aspectFit"></image>
+      <text class="ml-2">作废此内容</text>
+    </button>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar fixed bottom-0 left-0 right-0 bg-white border-t z-999" wx:if="{{newsDetail.status !== 'invalidated'}}">
+    <view class="flex items-center justify-between px-4 py-3">
+      <view class="flex items-center">
+        <view class="action-item flex items-center" bindtap="onGoBack">
+          <image class="bar-icon" src="/images/back.png" mode="aspectFit"></image>
+          <text class="text-sm text-secondary ml-1">返回</text>
+        </view>
+      </view>
+      <view class="flex items-center">
+        <button class="share-button btn btn-outline btn-sm" open-type="share">
+          <image class="bar-icon-sm" src="/images/share.png" mode="aspectFit"></image>
+          <text class="ml-1">分享</text>
+        </button>
+        <button class="vote-detail-button btn btn-primary btn-sm ml-2" bindtap="goToVotePage" wx:if="{{newsDetail.status === 'voting'}}">
+          <image class="bar-icon-sm" src="/images/vote-white.png" mode="aspectFit"></image>
+          <text class="ml-1">投票详情</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 未登录弹窗 -->
+<view class="login-modal" wx:if="{{showLoginModal}}" bindtap="hideLoginModal">
+  <view class="modal-content card" catchtap="stopPropagation">
+    <view class="text-center">
+      <image class="modal-icon" src="/images/login.png" mode="aspectFit"></image>
+      <text class="text-lg font-semibold text-primary mt-3">需要登录</text>
+      <text class="text-sm text-secondary mt-2">登录后可投票、评论、发布内容</text>
+      <button class="btn btn-primary btn-block mt-4" bindtap="goToLogin">立即登录</button>
+      <button class="btn btn-outline btn-block mt-2" bindtap="hideLoginModal">稍后再说</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,270 @@
+<!-- pages/index/index.wxml - 首页 -->
+
+<!-- 顶部定位栏 -->
+<view class="location-bar bg-white border-b">
+  <view class="location-content flex items-center justify-between px-4 py-3">
+    <view class="flex items-center" bindtap="refreshLocation">
+      <image class="location-icon" src="/images/location.png" mode="aspectFit"></image>
+      <text class="text-sm text-secondary ml-2">{{locationName}}</text>
+    </view>
+    <view class="flex items-center">
+      <text class="text-xs text-placeholder">信用分：</text>
+      <text class="text-sm font-semibold {{creditScore >= 80 ? 'text-success' : creditScore >= 60 ? 'text-primary' : creditScore >= 40 ? 'text-warning' : 'text-danger'}}">{{creditScore}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 筛选栏 -->
+<view class="filter-bar bg-white border-b">
+  <!-- 等级筛选 -->
+  <view class="filter-row flex items-center justify-between px-4 py-2">
+    <view class="flex items-center">
+      <text class="text-sm text-secondary mr-3">影响力：</text>
+      <view class="flex items-center">
+        <view
+          class="tag {{currentLevel === 'all' ? 'tag-primary' : 'tag-gray'}} cursor-pointer"
+          data-level="all"
+          bindtap="onLevelChange"
+        >
+          全部
+        </view>
+        <view
+          class="tag {{currentLevel === 'small' ? 'level-small' : 'tag-gray'}} cursor-pointer"
+          data-level="small"
+          bindtap="onLevelChange"
+        >
+          小
+        </view>
+        <view
+          class="tag {{currentLevel === 'medium' ? 'level-medium' : 'tag-gray'}} cursor-pointer"
+          data-level="medium"
+          bindtap="onLevelChange"
+        >
+          中
+        </view>
+        <view
+          class="tag {{currentLevel === 'large' ? 'level-large' : 'tag-gray'}} cursor-pointer"
+          data-level="large"
+          bindtap="onLevelChange"
+        >
+          大
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 状态筛选 -->
+  <view class="filter-row flex items-center justify-between px-4 py-2 border-t">
+    <view class="flex items-center">
+      <text class="text-sm text-secondary mr-3">状态：</text>
+      <view class="flex items-center">
+        <view
+          class="tag {{currentStatus === 'all' ? 'tag-primary' : 'tag-gray'}} cursor-pointer"
+          data-status="all"
+          bindtap="onStatusChange"
+        >
+          全部
+        </view>
+        <view
+          class="tag {{currentStatus === 'voting' ? 'tag-warning' : 'tag-gray'}} cursor-pointer"
+          data-status="voting"
+          bindtap="onStatusChange"
+        >
+          投票中
+        </view>
+        <view
+          class="tag {{currentStatus === 'passed' ? 'tag-success' : 'tag-gray'}} cursor-pointer"
+          data-status="passed"
+          bindtap="onStatusChange"
+        >
+          已通过
+        </view>
+        <view
+          class="tag {{currentStatus === 'rejected' ? 'tag-danger' : 'tag-gray'}} cursor-pointer"
+          data-status="rejected"
+          bindtap="onStatusChange"
+        >
+          已驳回
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排序方式 -->
+  <view class="filter-row flex items-center px-4 py-2 border-t">
+    <text class="text-sm text-secondary mr-3">排序：</text>
+    <view class="flex items-center">
+      <view
+        class="tag {{sortBy === 'time' ? 'tag-primary' : 'tag-gray'}} cursor-pointer"
+        data-sort="time"
+        bindtap="onSortChange"
+      >
+        最新
+      </view>
+      <view
+        class="tag {{sortBy === 'distance' ? 'tag-primary' : 'tag-gray'}} cursor-pointer"
+        data-sort="distance"
+        bindtap="onSortChange"
+      >
+        最近
+      </view>
+      <view
+        class="tag {{sortBy === 'hot' ? 'tag-primary' : 'tag-gray'}} cursor-pointer"
+        data-sort="hot"
+        bindtap="onSortChange"
+      >
+        最热
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 新闻列表 -->
+<view class="news-list">
+  <block wx:for="{{newsList}}" wx:key="id">
+    <view class="news-item card" data-id="{{item.id}}" bindtap="onNewsTap">
+      <!-- 头部：等级、状态、时间 -->
+      <view class="news-header flex items-center justify-between mb-3">
+        <view class="flex items-center">
+          <view class="level-badge level-{{item.level}}">
+            {{item.level === 'small' ? '小' : item.level === 'medium' ? '中' : '大'}}
+          </view>
+          <view class="tag {{item.status === 'voting' ? 'tag-warning' : item.status === 'passed' ? 'tag-success' : 'tag-danger'}} ml-2">
+            {{item.status === 'voting' ? '投票中' : item.status === 'passed' ? '已通过' : '已驳回'}}
+          </view>
+          <view class="tag tag-gray ml-2" wx:if="{{item.isManaged}}">系统托管</view>
+        </view>
+        <text class="time-tag">{{item.formattedTime}}</text>
+      </view>
+
+      <!-- 标题 -->
+      <view class="news-title text-lg font-semibold text-primary mb-2">{{item.title}}</view>
+
+      <!-- 内容摘要 -->
+      <view class="news-content text-sm text-secondary line-clamp-2 mb-3">{{item.content}}</view>
+
+      <!-- 图片预览 -->
+      <view class="news-images flex flex-wrap mb-3" wx:if="{{item.images && item.images.length > 0}}">
+        <image
+          class="news-image {{item.images.length === 1 ? 'w-full' : ''}}"
+          src="{{item.images[0]}}"
+          mode="aspectFill"
+          wx:for="{{item.images}}"
+          wx:for-item="image"
+          wx:for-index="imgIndex"
+          wx:key="imgIndex"
+          wx:if="{{imgIndex < 3}}"
+        ></image>
+        <view class="image-more" wx:if="{{item.images.length > 3}}">
+          +{{item.images.length - 3}}
+        </view>
+      </view>
+
+      <!-- 位置信息 -->
+      <view class="news-location flex items-center text-xs text-placeholder mb-3">
+        <image class="location-icon-sm" src="/images/location-gray.png" mode="aspectFit"></image>
+        <text class="ml-1">{{item.distanceStr}} · {{item.address}}</text>
+      </view>
+
+      <!-- 投票进度（仅投票中显示） -->
+      <view class="vote-section mb-3" wx:if="{{item.status === 'voting'}}">
+        <view class="flex items-center justify-between mb-2">
+          <view class="flex items-center">
+            <text class="text-sm text-secondary">认同率：</text>
+            <text class="text-sm font-semibold {{item.voteProgress >= item.requiredRate ? 'text-success' : 'text-warning'}}">
+              {{item.voteProgress}}%
+            </text>
+            <text class="text-xs text-placeholder ml-1">/ 需要{{item.requiredRate * 100}}%</text>
+          </view>
+          <view class="time-tag urgent">{{item.remainTime}}</view>
+        </view>
+        <view class="vote-progress">
+          <view class="vote-progress-bar {{item.voteProgress >= item.requiredRate ? 'success' : 'warning'}}" style="width: {{item.voteProgress}}%"></view>
+        </view>
+        <view class="flex items-center justify-between mt-2">
+          <text class="text-xs text-placeholder">已投票 {{item.totalVotes}} 人</text>
+          <button
+            class="btn btn-primary btn-sm"
+            data-id="{{item.id}}"
+            catchtap="goToVote"
+          >
+            立即投票
+          </button>
+        </view>
+      </view>
+
+      <!-- 底部：发布者、互动 -->
+      <view class="news-footer flex items-center justify-between pt-3 border-t">
+        <view class="flex items-center">
+          <image class="avatar-sm" src="{{item.publisher.avatar}}" mode="aspectFill"></image>
+          <text class="text-sm text-secondary ml-2">{{item.publisher.nickname}}</text>
+          <view class="credit-level {{item.publisher.creditLevel}} ml-2" wx:if="{{item.publisher.creditScore >= 120}}">
+            信用优
+          </view>
+        </view>
+        <view class="flex items-center">
+          <view class="flex items-center mr-4">
+            <image class="action-icon" src="/images/vote.png" mode="aspectFit"></image>
+            <text class="text-sm text-placeholder ml-1">{{item.totalVotes}}</text>
+          </view>
+          <view class="flex items-center mr-4">
+            <image class="action-icon" src="/images/comment.png" mode="aspectFit"></image>
+            <text class="text-sm text-placeholder ml-1">{{item.commentCount}}</text>
+          </view>
+          <button
+            class="btn btn-outline btn-sm"
+            data-id="{{item.id}}"
+            catchtap="goToCourt"
+            wx:if="{{item.status === 'passed' && item.canInitiateCourt}}"
+          >
+            质疑
+          </button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="loading">
+      <view class="loading-spinner"></view>
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 没有更多 -->
+  <view class="no-more-state" wx:if="{{!hasMore && newsList.length > 0 && !loading}}">
+    <view class="divider-text">没有更多了</view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && newsList.length === 0}}">
+    <image class="empty-icon" src="/images/empty-news.png" mode="aspectFit"></image>
+    <text class="empty-text">附近暂无新闻</text>
+    <text class="text-sm text-placeholder mb-4">成为第一个发布新闻的人吧</text>
+    <button class="btn btn-primary" bindtap="goToPublish">发布新闻</button>
+  </view>
+</view>
+
+<!-- 发布按钮 -->
+<view class="publish-button" bindtap="goToPublish">
+  <image class="publish-icon" src="/images/publish-btn.png" mode="aspectFit"></image>
+</view>
+
+<!-- 管理员入口 -->
+<view class="admin-button" bindtap="goToAdmin" wx:if="{{isAdmin}}">
+  <image class="admin-icon" src="/images/admin.png" mode="aspectFit"></image>
+</view>
+
+<!-- 未登录提示 -->
+<view class="login-prompt" wx:if="{{!isLoggedIn}}">
+  <view class="login-mask"></view>
+  <view class="login-modal card">
+    <view class="text-center">
+      <image class="login-logo" src="/images/logo.png" mode="aspectFit"></image>
+      <view class="text-xl font-semibold text-primary mt-4">欢迎使用咫尺天涯</view>
+      <view class="text-sm text-secondary mt-2">基于地理共识的去中心化邻里信息平台</view>
+      <button class="btn btn-primary btn-lg mt-6" bindtap="goToLogin">立即登录</button>
+    </view>
+  </view>
+</view>
